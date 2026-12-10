@@ -47,6 +47,7 @@
     "vitest": "^1.6.0"
   },
   "dependencies": {
+    "@google-analytics/data": "^7.4.0",
     "archiver": "^7.0.1",
     "aws-sdk": "^2.1648.0",
     "axios": "^1.7.2",
