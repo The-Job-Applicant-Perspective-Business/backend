@@ -18,7 +18,7 @@ const reviewSchema = new mongoose.Schema({
     },
     applicationDate: {
         type: String,
-        required: true,
+        required: false,
     },
     noOfInterviews: {
         type: Number,
