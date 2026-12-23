@@ -1,6 +1,7 @@
 import cron from "node-cron";
 import connectDB from "../utils/connectDB.js";
 import { inactiveJobsCronJobService } from "../apps/job/job.service.js";
+import { runExternalJobIngestCron } from "../apps/job/jobIngest.service.js";
 import { createDailyAdminNotification, createWeeklyAdminNotification, } from "../apps/notification/notification.service.js";
 import { ResetTrackingData } from "../apps/analytics/analytics.service.js";
 const registerCronJobs = () => {
@@ -20,6 +21,21 @@ const registerCronJobs = () => {
         timezone: "America/New_York",
     });
     console.log("cron job for inactivating jobs older than 30 days registered");
+    // cron job to ingest external USAJOBS and SerpApi listings as pending at 3:00 AM ET
+    cron.schedule("0 3 * * *", async () => {
+        try {
+            console.log("running a task every day at 3:00 AM for ingesting external job APIs::", new Date());
+            await runExternalJobIngestCron();
+            console.log("cron job for ingesting external job APIs completed");
+        }
+        catch (err) {
+            console.log("error in external job ingest cron job", err);
+        }
+    }, {
+        scheduled: true,
+        timezone: "America/New_York",
+    });
+    console.log("cron job for ingesting external job APIs registered");
     // cron job clear tracking data every day at 12:00 am
     cron.schedule("0 0 * * *", async () => {
         try {
@@ -36,10 +52,6 @@ const registerCronJobs = () => {
     });
     console.log("cron job for clearing tracking data registered");
     // cron job to notify admin of daily report at 5:00 pm est which is 21:00 utc
-    // const dailyAdminNotificationTime = new Date("2021-09-01T21:00:00.000Z");
-    // const { hour: dailyhour, min: dailyminute } = getHoursAndMinutes(
-    //     dailyAdminNotificationTime,
-    // );
     cron.schedule(`0 17 * * *`, async () => {
         try {
             console.log("running a task every day at 5:00pm est for creating daily admin notification::", new Date());

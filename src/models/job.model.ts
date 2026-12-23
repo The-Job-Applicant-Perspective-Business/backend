@@ -30,6 +30,13 @@ const jobSchema = new mongoose.Schema({
     jobSalaryTo: Number,
     // rejection message
     rejectionMessage: String,
+    // external API ingestion metadata
+    externalSource: {
+        type: String,
+        enum: ["usajobs", "serpapi"],
+    },
+    externalId: String,
+    externalApplyUrl: String,
     // hr
     hr: {
         type: mongoose.Schema.Types.ObjectId,
@@ -73,5 +80,7 @@ jobSchema.index({
     "internalJobLocation.state": 1,
     "internalJobLocation.city": 1,
 });
+// prevent duplicate external listings on repeated cron runs
+jobSchema.index({ externalSource: 1, externalId: 1 }, { unique: true, sparse: true });
 const JobModel = mongoose.model("jobs", jobSchema);
 export default JobModel;
