@@ -249,7 +249,7 @@ async function applyActionJobController(req, res) {
                 throw generateAPIError("You are not authorized to reject this job", 403);
             }
             if (job.status !== JOB_STATUS_ENUM.PENDING) {
-                throw generateAPIError("Only pending jobs can be approved", 403);
+                throw generateAPIError("Only pending jobs can be rejected", 403);
             }
             job.status = "rejected";
             job.rejectionMessage = rejectionMessage;
